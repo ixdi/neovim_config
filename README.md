@@ -49,7 +49,6 @@ This configuration includes the following plugins organized by category:
 
 ### Navigation & File Management
 
-- **nvim-tree.lua** (`nvim-tree/nvim-tree.lua`) - File explorer tree view
 - **nvim-web-devicons** (`nvim-tree/nvim-web-devicons`) - Filetype icons
 - **telescope.nvim** (`nvim-telescope/telescope.nvim`) - Fuzzy finder for files, buffers, grep, and more
 - **telescope-fzf-native.nvim** (`nvim-telescope/telescope-fzf-native.nvim`) - FZF backend for Telescope
@@ -64,10 +63,11 @@ This configuration includes the following plugins organized by category:
 ### Search & Replace
 
 - **grug-far.nvim** (`MagicDuck/grug-far.nvim`) - Search and replace across multiple files
+- **mini-ai.nvim** (`mini-nvim/mini.ai`) - Extend and create `a`/`i` textobjects
 
 ### Editing & Text Objects
 
-- **Comment.nvim** (`numToStr/Comment.nvim`) - Toggle comments with `gc` operator
+- **mini.comment** (`nvim-mini/comment.nvim`) - Toggle comments with `gc` operator
 - **todo-comments.nvim** (`folke/todo-comments.nvim`) - Highlight and search TODO/FIXME comments
 - **mini.surround** (`nvim-mini/mini.surround`) - Add/delete/replace surrounding characters
 - **multicursor.nvim** (`jake-stewart/multicursor.nvim`) - Multiple cursor editing
@@ -183,14 +183,14 @@ This configuration includes the following plugins organized by category:
 
 ### File Explorer (nvim-tree)
 
-| Keymap    | Mode          | Description      |
-| --------- | ------------- | ---------------- |
-| `ee`      | Normal        | Toggle nvim-tree |
-| `,f`      | Normal        | Focus nvim-tree  |
-| `<space>` | Normal (tree) | Open file        |
-| `+`       | Normal (tree) | Vertical split   |
-| `-`       | Normal (tree) | Horizontal split |
-| `R`       | Normal (tree) | Reload tree      |
+| Keymap | Mode          | Description      |
+| ------ | ------------- | ---------------- |
+| `ee`   | Normal        | Toggle nvim-tree |
+| `l`    | Normal (tree) | Open folder/file |
+| `+`    | Normal (tree) | Vertical split   |
+| `-`    | Normal (tree) | Horizontal split |
+| `?`    | Normal (tree) | Help             |
+| `=`    | Normal (tree) | Apply changes    |
 
 ### Git (gitsigns)
 
@@ -214,19 +214,13 @@ This configuration includes the following plugins organized by category:
 
 ### Comments
 
-| Keymap        | Mode          | Description                          |
-| ------------- | ------------- | ------------------------------------ |
-| `gc`          | Normal/Visual | Toggle line comment (operator)       |
-| `gcc`         | Normal        | Toggle comment on current line       |
-| `gb`          | Normal/Visual | Toggle block comment (operator)      |
-| `gbc`         | Normal        | Toggle block comment on current line |
-| `gco`         | Normal        | Add comment below                    |
-| `gcO`         | Normal        | Add comment above                    |
-| `gcA`         | Normal        | Add comment at end of line           |
-| `<leader>tcn` | Normal        | Next TODO comment                    |
-| `<leader>ct`  | Normal        | Search TODOs via Telescope           |
-| `<leader>cT`  | Normal        | Search TODO/FIX/FIXME via Telescope  |
-| `<leader>cd`  | Normal        | Generate documentation (Neogen)      |
+| Keymap        | Mode   | Description                         |
+| ------------- | ------ | ----------------------------------- |
+| `gcc`         | Normal | Toggle comment on current line      |
+| `<leader>tcn` | Normal | Next TODO comment                   |
+| `<leader>ct`  | Normal | Search TODOs via Telescope          |
+| `<leader>cT`  | Normal | Search TODO/FIX/FIXME via Telescope |
+| `<leader>cd`  | Normal | Generate documentation (Neogen)     |
 
 ### Surround (mini.surround)
 

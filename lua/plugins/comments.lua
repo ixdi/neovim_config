@@ -4,51 +4,50 @@
 -- Also, of course, dot-repeat, [count] support, etc.
 
 vim.pack.add({
-	{ src = "https://github.com/numToStr/Comment.nvim" },
+	{ src = "https://github.com/nvim-mini/mini.comment" },
 })
 
-require("Comment").setup({
-	---Add a space b/w comment and the line
-	padding = true,
-	---Whether the cursor should stay at its position
-	sticky = true,
-	---Lines to be ignored while (un)comment
-	ignore = nil,
-	---LHS of toggle mappings in NORMAL mode
-	toggler = {
-		---Line-comment toggle keymap
-		line = "gcc",
-		---Block-comment toggle keymap
-		block = "gbc",
+require("mini.comment").setup({
+	-- No need to copy this inside `setup()`. Will be used automatically.
+	-- Options which control module behavior
+	options = {
+		-- Function to compute custom 'commentstring' (optional)
+		custom_commentstring = nil,
+
+		-- Whether to ignore blank lines when commenting
+		ignore_blank_line = false,
+
+		-- Whether to ignore blank lines in actions and textobject
+		start_of_line = false,
+
+		-- Whether to force single space inner padding for comment parts
+		pad_comment_parts = true,
 	},
-	---LHS of operator-pending mappings in NORMAL and VISUAL mode
-	opleader = {
-		---Line-comment keymap
-		line = "gc",
-		---Block-comment keymap
-		block = "gb",
-	},
-	---LHS of extra mappings
-	extra = {
-		---Add comment on the line above
-		above = "gcO",
-		---Add comment on the line below
-		below = "gco",
-		---Add comment at the end of line
-		eol = "gcA",
-	},
-	---Enable keybindings
-	---NOTE: If given `false` then the plugin won't create any mappings
+
+	-- Module mappings. Use `''` (empty string) to disable one.
 	mappings = {
-		---Operator-pending mapping; `gcc` `gbc` `gc[count]{motion}` `gb[count]{motion}`
-		basic = true,
-		---Extra mapping; `gco`, `gcO`, `gcA`
-		extra = true,
+		-- Toggle comment (like `gcip` - comment inner paragraph) for both
+		-- Normal and Visual modes
+		comment = "gc",
+
+		-- Toggle comment on current line
+		comment_line = "gcc",
+
+		-- Toggle comment on visual selection
+		comment_visual = "gc",
+
+		-- Define 'comment' textobject (like `dgc` - delete whole comment block)
+		-- Works also in Visual mode if mapping differs from `comment_visual`
+		textobject = "gc",
 	},
-	---Function to call before (un)comment
-	pre_hook = nil,
-	---Function to call after (un)comment
-	post_hook = nil,
+
+	-- Hook functions to be executed at certain stage of commenting
+	hooks = {
+		-- Before successful commenting. Does nothing by default.
+		pre = function() end,
+		-- After successful commenting. Does nothing by default.
+		post = function() end,
+	},
 })
 
 -- Finds and lists all of the TODO, HACK, BUG, etc comment
