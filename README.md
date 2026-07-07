@@ -79,10 +79,6 @@ This configuration includes the following plugins organized by category:
 
 - **nvim-treesitter** (`nvim-treesitter/nvim-treesitter`) - Syntax highlighting, indentation, and incremental selection
 
-### Terminal & Floating Windows
-
-- **ergoterm.nvim** (`waiting-for-dev/ergoterm.nvim`) - Terminal management (toggle, pick, send text)
-
 ### Markdown
 
 - **live-preview.nvim** (`brianhuster/live-preview.nvim`) - Live markdown preview in browser
@@ -269,13 +265,11 @@ This configuration includes the following plugins organized by category:
 | `<leader>yc` | Normal        | Clear yank history              |
 | `y`          | Normal/Visual | Yank (preserve cursor position) |
 
-### Terminal (ergoterm)
+### Terminal
 
-| Keymap       | Mode          | Description           |
-| ------------ | ------------- | --------------------- |
-| `<leader>tt` | Normal        | New terminal          |
-| `<leader>tp` | Normal        | Pick terminal         |
-| `<leader>ts` | Normal/Visual | Send text to terminal |
+| Keymap       | Mode   | Description  |
+| ------------ | ------ | ------------ |
+| `<leader>tt` | Normal | New terminal |
 
 ### Markdown
 

@@ -18,7 +18,6 @@ vim.api.nvim_create_autocmd("FileType", {
 		"nvim-tree",
 		"mason",
 		"notify",
-		"ergoterm",
 		"lazyterm",
 	},
 	callback = function()

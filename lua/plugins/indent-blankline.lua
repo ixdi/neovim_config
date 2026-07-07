@@ -12,7 +12,6 @@ require("ibl").setup({
 			"nvim-tree",
 			"mason",
 			"notify",
-			"ergoterm",
 		},
 	},
 	scope = { enabled = false },

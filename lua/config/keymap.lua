@@ -59,3 +59,6 @@ vim.keymap.set("n", "<leader>pu", function()
 		vim.notify("Failed to run TSUpdate after nvim-treesitter update", vim.log.levels.WARN)
 	end
 end, { desc = "Update plugins" })
+
+-- Open terminal
+vim.keymap.set("n", "<leader>tt", ":terminal<cr>", { desc = "Open terminal" })
