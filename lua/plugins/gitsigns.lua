@@ -48,58 +48,49 @@ require("gitsigns").setup({
 	on_attach = function(bufnr)
 		local gs = package.loaded.gitsigns
 
-		local function map(mode, l, r, opts)
-			opts = opts or {}
-			opts.buffer = bufnr
-			vim.keymap.set(mode, l, r, opts)
+		local function map(mode, l, r, desc, opts)
+			opts = vim.tbl_extend("force", opts or {}, { buffer = bufnr, desc = desc })
 			vim.keymap.set(mode, l, r, opts)
 		end
 
-		-- Navigation
-		map("n", "]c", function()
-			if vim.wo.diff then
-				return "]c"
+		-- Navigation: keep the built-in ]c / [c in diff mode
+		local function nav(key, direction)
+			return function()
+				if vim.wo.diff then
+					return key
+				end
+				vim.schedule(function()
+					gs.nav_hunk(direction)
+				end)
+				return "<Ignore>"
 			end
-			vim.schedule(function()
-				gs.next_hunk()
-			end)
-			return "<Ignore>"
-		end, { expr = true })
+		end
+		map("n", "]c", nav("]c", "next"), "Next hunk", { expr = true })
+		map("n", "[c", nav("[c", "prev"), "Prev hunk", { expr = true })
 
-		map("n", "[c", function()
-			if vim.wo.diff then
-				return "[c"
-			end
-			vim.schedule(function()
-				gs.prev_hunk()
-			end)
-			return "<Ignore>"
-		end, { expr = true })
-
-		-- Actions
-		map("n", "<leader>ghs", gs.stage_hunk)
-		map("n", "<leader>ghr", gs.reset_hunk)
+		-- Actions (stage_hunk on a staged hunk unstages it)
+		map("n", "<leader>ghs", gs.stage_hunk, "Stage / unstage hunk")
+		map("n", "<leader>ghr", gs.reset_hunk, "Reset hunk")
 		map("v", "<leader>ghs", function()
 			gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-		end)
+		end, "Stage / unstage lines")
 		map("v", "<leader>ghr", function()
 			gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
-		end)
-		map("n", "<leader>ghu", gs.undo_stage_hunk)
-		map("n", "<leader>ghS", gs.stage_buffer)
-		map("n", "<leader>ghR", gs.reset_buffer)
-		map("n", "<leader>ghp", gs.preview_hunk)
+		end, "Reset lines")
+		map("n", "<leader>ghS", gs.stage_buffer, "Stage buffer")
+		map("n", "<leader>ghR", gs.reset_buffer, "Reset buffer")
+		map("n", "<leader>ghp", gs.preview_hunk, "Preview hunk")
 		map("n", "<leader>ghb", function()
 			gs.blame_line({ full = true })
-		end)
-		map("n", "<leader>gtb", gs.toggle_current_line_blame)
-		map("n", "<leader>ghd", gs.diffthis)
+		end, "Blame line")
+		map("n", "<leader>gtb", gs.toggle_current_line_blame, "Toggle line blame")
+		map("n", "<leader>ghd", gs.diffthis, "Diff against index")
 		map("n", "<leader>ghD", function()
 			gs.diffthis("~")
-		end)
-		map("n", "<leader>gtd", gs.toggle_deleted)
+		end, "Diff against last commit")
+		map("n", "<leader>gtd", gs.preview_hunk_inline, "Preview hunk inline (deleted lines)")
 
 		-- Text object
-		map({ "o", "x" }, "gih", ":<C-U>Gitsigns select_hunk<CR>")
+		map({ "o", "x" }, "gih", ":<C-U>Gitsigns select_hunk<CR>", "Select hunk")
 	end,
 })
