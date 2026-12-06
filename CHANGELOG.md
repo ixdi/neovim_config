@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- noice.nvim (never set up) and its lualine components, and fzf-lua (unused) ([SPEC-003](design/specs/SPEC-003-cleanup-and-treesitter-indent.md)).
+- Lockfile entries for plugins the config does not add: Comment.nvim, fidget.nvim, lazydev.nvim, nui.nvim, nvim-notify and vim-snippets.
+- The generic `guifont` and the dead `completeopt+=noselect`; each option is now set once.
+
 ### Changed
 
 - The file explorer opens with `-` instead of `ee`, at the current file or the cwd ([SPEC-002](design/specs/SPEC-002-keymap-fixes.md)).
@@ -15,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Treesitter indentation is only used for languages with indent rules; other filetypes keep their own indent script or the default.
 - Every `e` motion no longer waits 400 ms for a possible `ee`.
 - `<Space>f`, `,p` and `,bd` run immediately instead of waiting for `<Space>fr`, `,pu` and `,bda`.
 - gitsigns mappings are set once each, use `nav_hunk` and `preview_hunk_inline` instead of deprecated functions, and have descriptions.
@@ -22,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `:PackClean` deletes installed plugins the config no longer adds, after asking.
 - `config/pack.lua`: build steps for `vim.pack` plugins, run on install/update and whenever the build output is missing ([SPEC-001](design/specs/SPEC-001-config-bug-fixes.md)).
 - `tests/run.sh` and `tests/smoke.lua`: a hermetic headless smoke test for the configuration.
 

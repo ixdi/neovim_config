@@ -41,7 +41,6 @@ This configuration includes the following plugins organized by category:
 - **mini.bufremove** (`echasnovski/mini.bufremove`) - Buffer deletion utility
 - **lualine.nvim** (`nvim-lualine/lualine.nvim`) - Fast and customizable statusline
 - **copilot-lualine** (`AndreM222/copilot-lualine`) - Copilot status indicator for lualine
-- **noice.nvim** (`folke/noice.nvim`) - UI replacement for Neovim messages, cmdline, and popupmenu
 - **nvim-colorizer.lua** (`catgoose/nvim-colorizer.lua`) - Highlight color names and codes (CSS, Tailwind, HSL, OKLCH, etc.)
 - **indent-blankline.nvim** (`lukas-reineke/indent-blankline.nvim`) - Show indentation guides
 - **mini.indentscope** (`nvim-mini/mini.indentscope`) - Active indent guide with animation
@@ -102,6 +101,16 @@ This configuration includes the following plugins organized by category:
 - **nordic.nvim** (`AlexvZyl/nordic.nvim`) - Nord-based colorscheme
 
 ---
+
+## Package commands
+
+| Command                  | Description                                                      |
+| ------------------------ | ---------------------------------------------------------------- |
+| `:PackUpdate[!] [names]` | Update all plugins, or only `names` (`!` skips the confirmation) |
+| `:PackDelete[!] names`   | Delete plugins                                                   |
+| `:PackClean`             | Delete installed plugins the config no longer adds (asks first)  |
+
+`vim.pack` keeps `nvim-pack-lock.json` in step with what is installed, so after removing a plugin from the config run `:PackClean` to drop it from disk and from the lockfile.
 
 ## Keymaps
 
