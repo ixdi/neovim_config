@@ -312,5 +312,104 @@ check("K5", "every <leader>/<Space> mapping has a desc", function()
 	assert(#missing == 0, "no desc: " .. table.concat(missing, ", "))
 end)
 
+-- SPEC-003: cleanup and Treesitter indentation ----------------------------
+
+local TS_INDENT = "v:lua.require'nvim-treesitter'.indentexpr()"
+
+local function indentexpr_for(filetype)
+	local buf = vim.api.nvim_create_buf(true, false)
+	vim.api.nvim_set_current_buf(buf)
+	vim.bo[buf].filetype = filetype
+	return vim.bo[buf].indentexpr
+end
+
+check("C1", "Treesitter indentation is used where the language has indent rules", function()
+	assert(indentexpr_for("lua") == TS_INDENT, "lua indentexpr: " .. indentexpr_for("lua"))
+end)
+
+check("C1", "filetypes without a parser keep their own indent script", function()
+	local expr = indentexpr_for("fortran")
+	assert(expr ~= TS_INDENT and expr ~= "", "fortran indentexpr: " .. expr)
+end)
+
+check("C1", "parsers without indent rules keep the default indentation", function()
+	assert(indentexpr_for("csv") ~= TS_INDENT, "csv uses the Treesitter indentexpr without an indents query")
+end)
+
+check("C2", "noice.nvim and fzf-lua are not loaded", function()
+	local active = {}
+	for _, plugin in ipairs(vim.pack.get()) do
+		active[plugin.spec.name] = plugin.active
+	end
+	assert(not active["noice.nvim"], "noice.nvim is active")
+	assert(not active["fzf-lua"], "fzf-lua is active")
+end)
+
+check("C3", "every committed lockfile entry is a plugin the config adds", function()
+	-- Read the checkout's lockfile: vim.pack rewrites the copy at startup to
+	-- match the plugins on disk, which includes ones the config no longer adds.
+	local path = vim.env.TEST_REPO_ROOT .. "/nvim-pack-lock.json"
+	local lock = vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
+	local active = {}
+	for _, plugin in ipairs(vim.pack.get()) do
+		active[plugin.spec.name] = plugin.active
+	end
+	local stale = vim.tbl_filter(function(name)
+		return not active[name]
+	end, vim.tbl_keys(lock.plugins))
+	table.sort(stale)
+	assert(#stale == 0, "stale lockfile entries: " .. table.concat(stale, ", "))
+end)
+
+check("C3", ":PackClean deletes installed plugins the config does not add", function()
+	local deleted, prompted
+	with_stub(vim.fn, "confirm", function(msg)
+		prompted = msg
+		return 1
+	end, function()
+		with_stub(vim.pack, "del", function(names)
+			deleted = names
+		end, function()
+			vim.cmd("PackClean")
+		end)
+	end)
+	local expected = {}
+	for _, plugin in ipairs(vim.pack.get()) do
+		if not plugin.active then
+			table.insert(expected, plugin.spec.name)
+		end
+	end
+	table.sort(expected)
+	assert(#expected > 0, "test needs at least one inactive plugin on disk")
+	assert(
+		prompted and prompted:find(expected[1], 1, true),
+		"no confirmation listing the plugins: " .. tostring(prompted)
+	)
+	assert(
+		vim.deep_equal(deleted, expected),
+		("deleted %s, expected %s"):format(vim.inspect(deleted), vim.inspect(expected))
+	)
+end)
+
+check("C4", "completeopt and guifont are each set in one place", function()
+	local counts = { completeopt = 0, guifont = 0 }
+	for _, file in
+		ipairs(vim.fs.find(function(name)
+			return name:match("%.lua$")
+		end, { path = vim.fn.stdpath("config") .. "/lua", type = "file", limit = math.huge }))
+	do
+		for _, line in ipairs(vim.fn.readfile(file)) do
+			if not line:match("^%s*%-%-") then
+				for option in pairs(counts) do
+					if line:find(option, 1, true) then
+						counts[option] = counts[option] + 1
+					end
+				end
+			end
+		end
+	end
+	assert(counts.completeopt == 1 and counts.guifont == 1, vim.inspect(counts))
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(passed, #failures))
 vim.cmd(#failures == 0 and "qa!" or "cq!")
