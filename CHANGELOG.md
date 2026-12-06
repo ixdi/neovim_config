@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+- obsidian.nvim: its `coach` vault was deleted and startup warned about it on every launch ([SPEC-004](design/specs/SPEC-004-remove-obsidian.md)).
 - noice.nvim (never set up) and its lualine components, and fzf-lua (unused) ([SPEC-003](design/specs/SPEC-003-cleanup-and-treesitter-indent.md)).
 - Lockfile entries for plugins the config does not add: Comment.nvim, fidget.nvim, lazydev.nvim, nui.nvim, nvim-notify and vim-snippets.
 - The generic `guifont` and the dead `completeopt+=noselect`; each option is now set once.
