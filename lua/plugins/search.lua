@@ -4,4 +4,4 @@ vim.pack.add({
 
 require("grug-far").setup({})
 
-vim.keymap.set("n", "<Space>fr", "<cmd>GrugFar<cr>", { desc = "Replace in files" })
+vim.keymap.set("n", "<Space>sr", "<cmd>GrugFar<cr>", { desc = "[S]earch and [R]eplace in files" })

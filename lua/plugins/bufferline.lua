@@ -51,4 +51,4 @@ vim.keymap.set("n", "<leader>bD", function()
 	require("mini.bufremove").delete(0, true)
 end, { desc = "Delete Buffer (Force)" })
 
-vim.keymap.set("n", "<leader>bda", ":%bd | e# | bd#<cr>", { desc = "Delete all buffers except the current" })
+vim.keymap.set("n", "<leader>bo", "<cmd>%bd | e# | bd#<cr>", { desc = "Delete other buffers" })

@@ -53,7 +53,7 @@ vim.keymap.set("n", "=P", "<Plug>(YankyPutBeforeFilter)", { desc = "Yanky: Put B
 vim.keymap.set("n", "<leader>yc", ":YankyClearHistory <cr>", { desc = "Clear Yank History" })
 
 -- Yanky.nvim Telescope extension keymap
-vim.keymap.set("n", "<leader>p", function()
+vim.keymap.set("n", "<leader>yh", function()
 	require("telescope").extensions.yank_history.yank_history()
 end, { desc = "Open Yank History" })
 
