@@ -81,7 +81,13 @@ require("lualine").setup({
 					removed = icons.git.removed,
 				},
 			},
-			{ "spaces" },
+			{
+				-- Indentation style and width, e.g. "spaces:2" or "tabs:4".
+				function()
+					local kind = vim.bo.expandtab and "spaces" or "tabs"
+					return ("%s:%d"):format(kind, vim.fn.shiftwidth())
+				end,
+			},
 			{ "encoding" },
 			{ "filetype" },
 		},
