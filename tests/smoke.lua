@@ -183,5 +183,124 @@ check("T11", "images and PDFs open in the system default app", function()
 	end
 end)
 
+-- SPEC-002: keymaps --------------------------------------------------------
+
+local function no_keymap(mode, lhs)
+	local map = vim.fn.maparg(lhs, mode, false, true)
+	assert(not map.lhs, ("%s-mode %s is still mapped"):format(mode, lhs))
+end
+
+-- Global mappings under <leader> (",") or <Space>, the keys this config owns.
+local function leader_maps()
+	local maps = {}
+	for _, mode in ipairs({ "n", "x" }) do
+		for _, map in ipairs(vim.api.nvim_get_keymap(mode)) do
+			local lhs = map.lhs:gsub("^<Space>", " ")
+			if lhs:match("^[, ]") and not map.lhs:find("<Plug>", 1, true) then
+				table.insert(maps, { mode = mode, lhs = lhs, desc = map.desc })
+			end
+		end
+	end
+	return maps
+end
+
+check("K1", "ee no longer shadows the e motion", function()
+	no_keymap("n", "ee")
+end)
+
+check("K1", "- opens mini.files at the current file, or the cwd without one", function()
+	local opened = {}
+	with_stub(MiniFiles, "open", function(path)
+		table.insert(opened, path or "<nil>")
+	end, function()
+		local file = vim.fn.tempname() .. ".txt"
+		vim.cmd.edit(vim.fn.fnameescape(file))
+		keymap("n", "-").callback()
+		vim.cmd.enew()
+		keymap("n", "-").callback()
+		assert(opened[1] == file, "named buffer opened " .. tostring(opened[1]))
+		assert(opened[2] == vim.fn.getcwd(), "unnamed buffer opened " .. tostring(opened[2]))
+	end)
+end)
+
+check("K2", "f is the built-in motion again", function()
+	no_keymap("n", "f")
+end)
+
+check("K2", "<Space>sf opens find_files", function()
+	local map = keymap("n", "<Space>sf")
+	assert(map.callback == require("telescope.builtin").find_files, "<Space>sf is not find_files")
+end)
+
+check("K3", "grug-far, yank history and delete-others moved off clashing keys", function()
+	no_keymap("n", "<Space>fr")
+	no_keymap("n", ",p")
+	no_keymap("n", ",bda")
+	local rhs = keymap("n", "<Space>sr").rhs or ""
+	assert(rhs:find("GrugFar", 1, true), "<Space>sr runs " .. rhs)
+	keymap("n", ",yh")
+	keymap("n", ",bo")
+end)
+
+check("K3", "no <leader>/<Space> mapping is a prefix of another", function()
+	local maps = leader_maps()
+	local clashes = {}
+	for _, a in ipairs(maps) do
+		for _, b in ipairs(maps) do
+			local suffix = b.lhs:sub(#a.lhs + 1)
+			-- mini.surround's next/last suffixes (,sdn / ,sdl) are by design.
+			local surround = (a.desc or ""):lower():find("surround") and (suffix == "n" or suffix == "l")
+			if a.mode == b.mode and #suffix > 0 and b.lhs:sub(1, #a.lhs) == a.lhs and not surround then
+				table.insert(clashes, ("%s: %q < %q"):format(a.mode, a.lhs, b.lhs))
+			end
+		end
+	end
+	assert(#clashes == 0, "prefix clashes: " .. table.concat(clashes, ", "))
+end)
+
+check("K4", "gitsigns maps use nav_hunk / preview_hunk_inline and all have a desc", function()
+	local gs = package.loaded.gitsigns
+	local calls = {}
+	local buf = vim.api.nvim_create_buf(true, false)
+	vim.api.nvim_set_current_buf(buf)
+	local function spy(name)
+		return function(...)
+			table.insert(calls, { name, ... })
+		end
+	end
+	with_stub(gs, "nav_hunk", spy("nav_hunk"), function()
+		with_stub(gs, "preview_hunk_inline", spy("preview_hunk_inline"), function()
+			require("gitsigns.config").config.on_attach(buf)
+			vim.fn.maparg("]c", "n", false, true).callback()
+			vim.fn.maparg(",gtd", "n", false, true).callback()
+			vim.wait(500, function()
+				return #calls >= 2
+			end)
+		end)
+	end)
+	assert(calls[1] and calls[1][1] == "nav_hunk" and calls[1][2] == "next", "]c: " .. vim.inspect(calls[1]))
+	assert(calls[2] and calls[2][1] == "preview_hunk_inline", ",gtd: " .. vim.inspect(calls[2]))
+	assert(vim.fn.maparg(",ghu", "n") == "", ",ghu (undo_stage_hunk) is still mapped")
+	local missing = {}
+	for _, mode in ipairs({ "n", "x", "o" }) do
+		for _, map in ipairs(vim.api.nvim_buf_get_keymap(buf, mode)) do
+			if not map.desc then
+				table.insert(missing, mode .. " " .. map.lhs)
+			end
+		end
+	end
+	assert(#missing == 0, "gitsigns maps without desc: " .. table.concat(missing, ", "))
+end)
+
+check("K5", "every <leader>/<Space> mapping has a desc", function()
+	local missing = {}
+	for _, map in ipairs(leader_maps()) do
+		if not map.desc or map.desc == "" then
+			table.insert(missing, ("%s %q"):format(map.mode, map.lhs))
+		end
+	end
+	assert(#missing == 0, "no desc: " .. table.concat(missing, ", "))
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(passed, #failures))
 vim.cmd(#failures == 0 and "qa!" or "cq!")
