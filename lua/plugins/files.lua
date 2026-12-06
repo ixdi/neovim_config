@@ -59,12 +59,19 @@ require("mini.files").setup(
 	}
 )
 
-vim.api.nvim_set_keymap(
-	"n",
-	"ee",
-	"<cmd>lua MiniFiles.open(vim.api.nvim_buf_get_name(0))<CR>",
-	{ noremap = true, silent = true }
-)
+-- Open the explorer at the current file. MiniFiles.open() needs an existing
+-- path, so fall back to the file's folder (new, unsaved file) and then to the
+-- cwd (terminal and scratch buffers).
+vim.keymap.set("n", "-", function()
+	local path = vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) or ""
+	if path ~= "" and not vim.uv.fs_stat(path) then
+		path = vim.fs.dirname(path)
+	end
+	if path == "" or not vim.uv.fs_stat(path) then
+		path = vim.fn.getcwd()
+	end
+	MiniFiles.open(path)
+end, { desc = "File explorer" })
 
 -- Helper function to map keys for splitting
 local map_split = function(buf_id, lhs, direction)
