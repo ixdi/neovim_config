@@ -411,5 +411,19 @@ check("C4", "completeopt and guifont are each set in one place", function()
 	assert(counts.completeopt == 1 and counts.guifont == 1, vim.inspect(counts))
 end)
 
+-- SPEC-004: clean startup -------------------------------------------------
+
+check("O1", "startup raises no warnings or errors", function()
+	local levels = { [vim.log.levels.WARN] = "WARN", [vim.log.levels.ERROR] = "ERROR" }
+	local bad = {}
+	for _, notif in ipairs(require("mini.notify").get_all()) do
+		local level = levels[vim.log.levels[notif.level] or notif.level]
+		if level then
+			table.insert(bad, level .. ": " .. notif.msg)
+		end
+	end
+	assert(#bad == 0, table.concat(bad, "\n     "))
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(passed, #failures))
 vim.cmd(#failures == 0 and "qa!" or "cq!")
