@@ -1,6 +1,6 @@
+-- LuaSnip and friendly-snippets are added by plugins/lua-snippets.lua,
+-- which init.lua loads first.
 vim.pack.add({
-	{ src = "https://github.com/rafamadriz/friendly-snippets" },
-	{ src = "https://github.com/L3MON4D3/LuaSnip" },
 	{ src = "https://github.com/saghen/blink.lib" },
 	{ src = "https://github.com/saghen/blink.cmp" },
 })
