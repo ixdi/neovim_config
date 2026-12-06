@@ -80,7 +80,7 @@ pcall(require("telescope").load_extension, "fzf")
 pcall(require("telescope").load_extension, "ui-select")
 pcall(require("telescope").load_extension, "undo")
 
-vim.keymap.set("n", "<leader>z", "<cmd>Telescope undo<cr>")
+vim.keymap.set("n", "<leader>z", "<cmd>Telescope undo<cr>", { desc = "Undo history" })
 
 -- See `:help telescope.builtin`
 local builtin = require("telescope.builtin")

@@ -28,8 +28,8 @@ require("header").setup({
 
 vim.keymap.set("n", "<leader>hh", function()
 	require("header").add_header()
-end)
+end, { desc = "Add file header" })
 -- see supported licenses below, method handles case-insensitively
 vim.keymap.set("n", "<leader>hm", function()
 	require("header").add_license_header("mit")
-end)
+end, { desc = "Add MIT license header" })
