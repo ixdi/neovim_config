@@ -4,4 +4,4 @@ vim.pack.add({
 
 require("grug-far").setup({})
 
-vim.keymap.set("n", "<Space>fr", ":GrupFar<cr>", { desc = "Replace in files (Spectre)" })
+vim.keymap.set("n", "<Space>fr", "<cmd>GrugFar<cr>", { desc = "Replace in files" })
