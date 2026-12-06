@@ -20,11 +20,9 @@ local function complete_packages()
 end
 
 vim.api.nvim_create_user_command("PackUpdate", function(info)
-	if info.fargs ~= 0 then
-		vim.pack.update(info.fargs, { force = info.bang })
-	else
-		vim.pack.update(nil, { force = info.bang })
-	end
+	-- An empty list would update nothing; nil means every plugin.
+	local names = #info.fargs > 0 and info.fargs or nil
+	vim.pack.update(names, { force = info.bang })
 end, {
 	desc = "Update packages",
 	nargs = "*",
