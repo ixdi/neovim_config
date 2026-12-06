@@ -60,5 +60,3 @@ require("nordic").setup({
 		dark_background = true,
 	},
 })
-
-vim.cmd([[colorscheme "nordic"]])

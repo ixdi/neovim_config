@@ -44,21 +44,18 @@ vim.g.mapleader = "," -- set leader key
 
 vim.g.clipboard = "pbcopy"
 
--- Open binary files
+-- Open PDFs and images in the system default app instead of as text
 vim.api.nvim_create_autocmd("BufReadCmd", {
-	pattern = "*.pdf",
-	callback = function()
-		local filename = vim.fn.shellescape(vim.api.nvim_buf_get_name(0))
-		vim.cmd("silent !evince " .. filename .. " &")
-		vim.cmd('exe "bd! "')
-	end,
-})
-
-vim.api.nvim_create_autocmd("BufReadCmd", {
-	pattern = { "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp" },
-	callback = function()
-		local filename = vim.fn.shellescape(vim.api.nvim_buf_get_name(0))
-		vim.cmd("silent !loupe " .. filename .. " &")
-		vim.cmd('exe "bd! "')
+	pattern = { "*.pdf", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp" },
+	callback = function(ev)
+		local _, err = vim.ui.open(vim.api.nvim_buf_get_name(ev.buf))
+		if err then
+			vim.notify(err, vim.log.levels.ERROR)
+		end
+		vim.schedule(function()
+			if vim.api.nvim_buf_is_valid(ev.buf) then
+				vim.api.nvim_buf_delete(ev.buf, { force = true })
+			end
+		end)
 	end,
 })

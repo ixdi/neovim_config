@@ -15,5 +15,5 @@ vim.keymap.set("n", "<leader>nh", function()
 end, { desc = "MiniNotify History" })
 
 vim.keymap.set("n", "<leader>na", function()
-	require("mini.notify").get_all()
-end, { desc = "MiniNotify Show All" })
+	require("mini.notify").clear()
+end, { desc = "MiniNotify Clear All" })

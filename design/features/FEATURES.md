@@ -1,0 +1,20 @@
+# Features
+
+## Native plugin builds with vim.pack
+
+`config/pack.lua` adds `build` support that `vim.pack` lacks.
+`require("config.pack").add(specs, builds)` registers a `PackChanged` hook before adding the plugins, then builds any plugin whose output file is missing.
+It is used for telescope-fzf-native (`make`) and LuaSnip (`make install_jsregexp`).
+A plugin built for the first time is usable after the next restart, because it was already loaded when the build started.
+See [SPEC-001](../specs/SPEC-001-config-bug-fixes.md) T2 and T3.
+
+## Headless smoke test
+
+`tests/run.sh` loads the full configuration headless and runs `tests/smoke.lua`, which asserts the SPEC-001 fixes.
+It runs against throwaway copies of the config, data, state and cache directories, so it never changes the real lockfile or plugins.
+See [SPEC-001](../specs/SPEC-001-config-bug-fixes.md) T0.
+
+## Open binary files externally
+
+Opening a PDF or image hands it to the system default app with `vim.ui.open` and wipes the buffer.
+See [SPEC-001](../specs/SPEC-001-config-bug-fixes.md) T11.

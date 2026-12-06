@@ -100,7 +100,7 @@ require("mason-lspconfig").setup({
 		"rust_analyzer",
 		"stylua",
 		"superhtml",
-		"tailwindcss-language-server",
+		"tailwindcss",
 		"ts_ls",
 	},
 })
