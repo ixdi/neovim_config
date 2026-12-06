@@ -15,11 +15,17 @@ require("nvim-treesitter").setup({
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-	callback = function()
+	callback = function(ev)
 		-- Enable treesitter highlighting and disable regex syntax
-		pcall(vim.treesitter.start)
-		-- Enable treesitter-based indentation
-		vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		if not pcall(vim.treesitter.start, ev.buf) then
+			return
+		end
+		-- Use treesitter indentation only for languages with indent rules; the
+		-- rest keep their own indent script or the default indentation.
+		local lang = vim.treesitter.language.get_lang(vim.bo[ev.buf].filetype)
+		if lang and vim.treesitter.query.get(lang, "indents") then
+			vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
 	end,
 })
 

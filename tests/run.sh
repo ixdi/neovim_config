@@ -26,6 +26,7 @@ XDG_CONFIG_HOME="$tmp/config" \
 	XDG_STATE_HOME="$tmp/state" \
 	XDG_CACHE_HOME="$tmp/cache" \
 	TEST_SCRIPT="$script" \
+	TEST_REPO_ROOT="$root" \
 	nvim --headless -c 'lua
 		-- Fail instead of hanging on a script error or a stuck wait.
 		vim.defer_fn(function() io.stdout:write("\ntimed out\n") vim.cmd("cq!") end, 600000)

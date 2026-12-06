@@ -24,3 +24,15 @@ See [SPEC-001](../specs/SPEC-001-config-bug-fixes.md) T11.
 The smoke test fails if any `<leader>` or `<Space>` mapping is a prefix of another, or has no `desc`.
 A prefix clash makes the shorter key wait `timeoutlen`, and a missing `desc` leaves a blank entry in mini.clue.
 See [SPEC-002](../specs/SPEC-002-keymap-fixes.md) K3 and K5.
+
+## `:PackClean`
+
+Deletes installed plugins that the config no longer adds, after a confirmation that lists them.
+`vim.pack` rewrites `nvim-pack-lock.json` at startup to match what is installed, so removing a plugin from the config is not enough to drop it from the lockfile.
+See [SPEC-003](../specs/SPEC-003-cleanup-and-treesitter-indent.md) C3.
+
+## Treesitter indentation where it works
+
+The nvim-treesitter `indentexpr` is set only when a parser started and the language has an `indents` query.
+Other filetypes keep their own indent script (for example Fortran) or the default indentation (for example CSV).
+See [SPEC-003](../specs/SPEC-003-cleanup-and-treesitter-indent.md) C1.

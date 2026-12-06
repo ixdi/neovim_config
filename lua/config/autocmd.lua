@@ -38,3 +38,25 @@ end, {
 	bang = true,
 	complete = complete_packages,
 })
+
+-- vim.pack keeps the lockfile in step with what is installed, so a plugin
+-- removed from the config stays in the lockfile until it is deleted from disk.
+vim.api.nvim_create_user_command("PackClean", function()
+	local unused = vim.iter(vim.pack.get())
+		:filter(function(plugin)
+			return not plugin.active
+		end)
+		:map(function(plugin)
+			return plugin.spec.name
+		end)
+		:totable()
+	table.sort(unused)
+	if #unused == 0 then
+		vim.notify("No unused packages", vim.log.levels.INFO)
+		return
+	end
+	local msg = "Delete packages the config does not add?\n\n" .. table.concat(unused, "\n")
+	if vim.fn.confirm(msg, "&Yes\n&No", 2) == 1 then
+		vim.pack.del(unused)
+	end
+end, { desc = "Delete installed packages the config does not add" })
