@@ -104,8 +104,8 @@ check("T4", "blink.cmp uses the LuaSnip snippet engine", function()
 	assert(preset == "luasnip", "snippets.preset is " .. tostring(preset))
 end)
 
-check("T5", "<Space>fr opens grug-far", function()
-	local rhs = keymap("n", "<Space>fr").rhs or ""
+check("T5", "<Space>sr opens grug-far (moved from <Space>fr by SPEC-002 K3)", function()
+	local rhs = keymap("n", "<Space>sr").rhs or ""
 	local cmd = rhs:match("^<[Cc][Mm][Dd]>(%w+)") or rhs:match("^:(%w+)")
 	assert(cmd and vim.fn.exists(":" .. cmd) == 2, ("mapping runs unknown command %q"):format(rhs))
 end)
@@ -214,11 +214,13 @@ check("K1", "- opens mini.files at the current file, or the cwd without one", fu
 		table.insert(opened, path or "<nil>")
 	end, function()
 		local file = vim.fn.tempname() .. ".txt"
+		vim.fn.writefile({ "x" }, file)
 		vim.cmd.edit(vim.fn.fnameescape(file))
 		keymap("n", "-").callback()
 		vim.cmd.enew()
 		keymap("n", "-").callback()
-		assert(opened[1] == file, "named buffer opened " .. tostring(opened[1]))
+		-- On macOS /var is a symlink to /private/var.
+		assert(vim.uv.fs_realpath(opened[1]) == vim.uv.fs_realpath(file), "named buffer opened " .. tostring(opened[1]))
 		assert(opened[2] == vim.fn.getcwd(), "unnamed buffer opened " .. tostring(opened[2]))
 	end)
 end)
@@ -278,8 +280,16 @@ check("K4", "gitsigns maps use nav_hunk / preview_hunk_inline and all have a des
 			end)
 		end)
 	end)
-	assert(calls[1] and calls[1][1] == "nav_hunk" and calls[1][2] == "next", "]c: " .. vim.inspect(calls[1]))
-	assert(calls[2] and calls[2][1] == "preview_hunk_inline", ",gtd: " .. vim.inspect(calls[2]))
+	-- ]c schedules nav_hunk, so it is recorded after the synchronous ,gtd call.
+	local by_name = {}
+	for _, call in ipairs(calls) do
+		by_name[call[1]] = call
+	end
+	assert(
+		by_name.nav_hunk and by_name.nav_hunk[2] == "next",
+		"]c did not call nav_hunk('next'): " .. vim.inspect(calls)
+	)
+	assert(by_name.preview_hunk_inline, ",gtd did not call preview_hunk_inline: " .. vim.inspect(calls))
 	assert(vim.fn.maparg(",ghu", "n") == "", ",ghu (undo_stage_hunk) is still mapped")
 	local missing = {}
 	for _, mode in ipairs({ "n", "x", "o" }) do
