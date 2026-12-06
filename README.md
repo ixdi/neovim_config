@@ -72,7 +72,6 @@ This configuration includes the following plugins organized by category:
 - **multicursor.nvim** (`jake-stewart/multicursor.nvim`) - Multiple cursor editing
 - **yanky.nvim** (`gbprod/yanky.nvim`) - Enhanced yank history and paste management
 - **nvim-early-retirement** (`chrisgriesder/nvim-early-retirement`) - Auto-close unused buffers
-- **obsidian.nvim** (`obsidian-nvim/obsidian.nvim`) - Obsidian vault integration for Neovim
 
 ### Treesitter & Syntax
 

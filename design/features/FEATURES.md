@@ -36,3 +36,8 @@ See [SPEC-003](../specs/SPEC-003-cleanup-and-treesitter-indent.md) C3.
 The nvim-treesitter `indentexpr` is set only when a parser started and the language has an `indents` query.
 Other filetypes keep their own indent script (for example Fortran) or the default indentation (for example CSV).
 See [SPEC-003](../specs/SPEC-003-cleanup-and-treesitter-indent.md) C1.
+
+## Quiet startup check
+
+The smoke test fails if startup raises any WARN or ERROR notification, so warnings like a missing Obsidian vault are caught before they reach the editor.
+See [SPEC-004](../specs/SPEC-004-remove-obsidian.md) O1.
