@@ -80,13 +80,13 @@ pcall(require("telescope").load_extension, "fzf")
 pcall(require("telescope").load_extension, "ui-select")
 pcall(require("telescope").load_extension, "undo")
 
-vim.keymap.set("n", "<leader>z", "<cmd>Telescope undo<cr>")
+vim.keymap.set("n", "<leader>z", "<cmd>Telescope undo<cr>", { desc = "Undo history" })
 
 -- See `:help telescope.builtin`
 local builtin = require("telescope.builtin")
 vim.keymap.set("n", "<Space>sh", builtin.help_tags, { desc = "[S]earch [H]elp" })
 vim.keymap.set("n", "<Space>sk", builtin.keymaps, { desc = "[S]earch [K]eymaps" })
-vim.keymap.set("n", "f", builtin.find_files, { desc = "[S]earch [F]iles" })
+vim.keymap.set("n", "<Space>sf", builtin.find_files, { desc = "[S]earch [F]iles" })
 vim.keymap.set("n", "<Space>ss", builtin.builtin, { desc = "[S]earch [S]elect Telescope" })
 vim.keymap.set("n", "<Space>sw", builtin.grep_string, { desc = "[S]earch current [W]ord" })
 vim.keymap.set("n", "<Space>f", builtin.live_grep, { desc = "[S]earch by [G]rep" })

@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The file explorer opens with `-` instead of `ee`, at the current file or the cwd ([SPEC-002](design/specs/SPEC-002-keymap-fixes.md)).
+- Telescope find_files moves from `f` to `<Space>sf`; `f{char}` is the built-in motion again.
+- grug-far moves to `<Space>sr`, yank history to `,yh` and "delete other buffers" to `,bo`, so no leader key waits for a longer one.
+- gitsigns: `,gtd` previews deleted lines inline; `,ghu` is removed because `,ghs` on a staged hunk unstages it.
+
+### Fixed
+
+- Every `e` motion no longer waits 400 ms for a possible `ee`.
+- `<Space>f`, `,p` and `,bd` run immediately instead of waiting for `<Space>fr`, `,pu` and `,bda`.
+- gitsigns mappings are set once each, use `nav_hunk` and `preview_hunk_inline` instead of deprecated functions, and have descriptions.
+- Every `<leader>` and `<Space>` mapping has a description, so mini.clue labels them.
+
 ### Added
 
 - `config/pack.lua`: build steps for `vim.pack` plugins, run on install/update and whenever the build output is missing ([SPEC-001](design/specs/SPEC-001-config-bug-fixes.md)).

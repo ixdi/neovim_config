@@ -153,7 +153,7 @@ This configuration includes the following plugins organized by category:
 
 | Keymap      | Mode   | Description                    |
 | ----------- | ------ | ------------------------------ |
-| `f`         | Normal | Find files                     |
+| `<Space>sf` | Normal | Find files                     |
 | `<Space>sh` | Normal | Search help                    |
 | `<Space>sk` | Normal | Search keymaps                 |
 | `<Space>ss` | Normal | Select Telescope command       |
@@ -166,48 +166,47 @@ This configuration includes the following plugins organized by category:
 | `<Space>/`  | Normal | Fuzzy search in current buffer |
 | `<Space>s/` | Normal | Live grep in open files        |
 | `<Space>sn` | Normal | Search Neovim config files     |
-| `<Space>z`  | Normal | Undo history                   |
+| `<leader>z` | Normal | Undo history                   |
 
 ### Buffer Management
 
-| Keymap        | Mode   | Description                       |
-| ------------- | ------ | --------------------------------- |
-| `<leader>bd`  | Normal | Delete buffer                     |
-| `<leader>bD`  | Normal | Delete buffer (force)             |
-| `<leader>bda` | Normal | Delete all buffers except current |
-| `<leader>bp`  | Normal | Toggle buffer pin                 |
-| `<leader>bP`  | Normal | Delete non-pinned buffers         |
+| Keymap       | Mode   | Description                       |
+| ------------ | ------ | --------------------------------- |
+| `<leader>bd` | Normal | Delete buffer                     |
+| `<leader>bD` | Normal | Delete buffer (force)             |
+| `<leader>bo` | Normal | Delete all buffers except current |
+| `<leader>bp` | Normal | Toggle buffer pin                 |
+| `<leader>bP` | Normal | Delete non-pinned buffers         |
 
-### File Explorer (nvim-tree)
+### File Explorer (mini.files)
 
-| Keymap | Mode          | Description      |
-| ------ | ------------- | ---------------- |
-| `ee`   | Normal        | Toggle nvim-tree |
-| `l`    | Normal (tree) | Open folder/file |
-| `+`    | Normal (tree) | Vertical split   |
-| `-`    | Normal (tree) | Horizontal split |
-| `?`    | Normal (tree) | Help             |
-| `=`    | Normal (tree) | Apply changes    |
+| Keymap | Mode              | Description                   |
+| ------ | ----------------- | ----------------------------- |
+| `-`    | Normal            | Open explorer at current file |
+| `l`    | Normal (explorer) | Open folder/file              |
+| `+`    | Normal (explorer) | Vertical split                |
+| `-`    | Normal (explorer) | Horizontal split              |
+| `?`    | Normal (explorer) | Help                          |
+| `=`    | Normal (explorer) | Apply changes                 |
 
 ### Git (gitsigns)
 
-| Keymap        | Mode     | Description             |
-| ------------- | -------- | ----------------------- |
-| `<Space>g`    | Normal   | Open LazyGit            |
-| `]c`          | Normal   | Next git hunk           |
-| `[c`          | Normal   | Previous git hunk       |
-| `<leader>ghs` | Normal   | Stage hunk              |
-| `<leader>ghr` | Normal   | Reset hunk              |
-| `<leader>ghS` | Normal   | Stage buffer            |
-| `<leader>ghu` | Normal   | Undo stage hunk         |
-| `<leader>ghR` | Normal   | Reset buffer            |
-| `<leader>ghp` | Normal   | Preview hunk            |
-| `<leader>ghb` | Normal   | Blame line              |
-| `<leader>gtb` | Normal   | Toggle line blame       |
-| `<leader>ghd` | Normal   | Diff this               |
-| `<leader>ghD` | Normal   | Diff this (previous)    |
-| `<leader>gtd` | Normal   | Toggle deleted          |
-| `gih`         | Operator | Select hunk text object |
+| Keymap        | Mode     | Description                         |
+| ------------- | -------- | ----------------------------------- |
+| `<Space>g`    | Normal   | Open LazyGit                        |
+| `]c`          | Normal   | Next git hunk                       |
+| `[c`          | Normal   | Previous git hunk                   |
+| `<leader>ghs` | Normal   | Stage / unstage hunk                |
+| `<leader>ghr` | Normal   | Reset hunk                          |
+| `<leader>ghS` | Normal   | Stage buffer                        |
+| `<leader>ghR` | Normal   | Reset buffer                        |
+| `<leader>ghp` | Normal   | Preview hunk                        |
+| `<leader>ghb` | Normal   | Blame line                          |
+| `<leader>gtb` | Normal   | Toggle line blame                   |
+| `<leader>ghd` | Normal   | Diff this                           |
+| `<leader>ghD` | Normal   | Diff this (previous)                |
+| `<leader>gtd` | Normal   | Preview hunk inline (deleted lines) |
+| `gih`         | Operator | Select hunk text object             |
 
 ### Comments
 
@@ -261,7 +260,7 @@ This configuration includes the following plugins organized by category:
 | `<M-n>`      | Normal        | Next yank entry                 |
 | `<C-p>`      | Normal        | Put after with reindent         |
 | `=P`         | Normal        | Put before with reindent        |
-| `<leader>p`  | Normal        | Open yank history (Telescope)   |
+| `<leader>yh` | Normal        | Open yank history (Telescope)   |
 | `<leader>yc` | Normal        | Clear yank history              |
 | `y`          | Normal/Visual | Yank (preserve cursor position) |
 
@@ -283,13 +282,13 @@ This configuration includes the following plugins organized by category:
 | Keymap       | Mode   | Description               |
 | ------------ | ------ | ------------------------- |
 | `<leader>nh` | Normal | Show notification history |
-| `<leader>na` | Normal | Show all notifications    |
+| `<leader>na` | Normal | Clear notifications       |
 
 ### Search & Replace
 
 | Keymap      | Mode   | Description                 |
 | ----------- | ------ | --------------------------- |
-| `<Space>fr` | Normal | Replace in files (grug-far) |
+| `<Space>sr` | Normal | Replace in files (grug-far) |
 
 ### blink.cmp (Completion Menu)
 

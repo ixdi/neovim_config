@@ -18,3 +18,9 @@ See [SPEC-001](../specs/SPEC-001-config-bug-fixes.md) T0.
 
 Opening a PDF or image hands it to the system default app with `vim.ui.open` and wipes the buffer.
 See [SPEC-001](../specs/SPEC-001-config-bug-fixes.md) T11.
+
+## Keymap hygiene checks
+
+The smoke test fails if any `<leader>` or `<Space>` mapping is a prefix of another, or has no `desc`.
+A prefix clash makes the shorter key wait `timeoutlen`, and a missing `desc` leaves a blank entry in mini.clue.
+See [SPEC-002](../specs/SPEC-002-keymap-fixes.md) K3 and K5.
