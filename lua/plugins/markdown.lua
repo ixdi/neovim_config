@@ -1,10 +1,6 @@
--- NOTE: you must go to ~/.local/share/nvim/lazy/markdown-preview.nvim/
--- then update the package.json @node/type to the right version of your system node
-
+-- live-preview.nvim's `:LivePreview pick` uses Telescope, added in plugins/telescope.lua.
 vim.pack.add({
 	{ src = "https://github.com/brianhuster/live-preview.nvim" },
-	{ src = "https://github.com/nvim-telescope/telescope.nvim" },
-	{ src = "https://github.com/ibhagwan/fzf-lua" },
 })
 
 require("live-preview").setup()

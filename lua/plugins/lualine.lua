@@ -2,7 +2,6 @@
 vim.pack.add({
 	{ src = "https://github.com/nvim-lualine/lualine.nvim" },
 	{ src = "https://github.com/AndreM222/copilot-lualine" },
-	{ src = "https://github.com/folke/noice.nvim.git" },
 })
 
 local icons = require("config.defaults").icons
@@ -46,25 +45,6 @@ require("lualine").setup({
 			}, -- stylua: ignore
 		},
 		lualine_x = {
-      -- stylua: ignore
-      {
-        function()
-          return require("noice").api.status.command.get()
-        end,
-        cond = function()
-          return package.loaded["noice"] and
-              require("noice").api.status.command
-              .has()
-        end
-      }, -- stylua: ignore
-			{
-				function()
-					return require("noice").api.status.mode.get()
-				end,
-				cond = function()
-					return package.loaded["noice"] and require("noice").api.status.mode.has()
-				end,
-			}, -- stylua: ignore
 			-- {
 			-- 	function()
 			-- 		return "  " .. require("dap").status()
