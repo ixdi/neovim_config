@@ -114,16 +114,6 @@ check("T6", "todo-comments is set up", function()
 	assert(require("todo-comments.config").loaded, "todo-comments setup() was never called")
 end)
 
-check("T7", ":PackUpdate with no args updates every plugin", function()
-	local got = "not called"
-	with_stub(vim.pack, "update", function(names)
-		got = names
-	end, function()
-		vim.cmd("PackUpdate")
-	end)
-	assert(got == nil, "vim.pack.update got " .. vim.inspect(got))
-end)
-
 check("T8", "every mason-lspconfig automatic_enable entry is an LSP config", function()
 	local names = require("mason-lspconfig.settings").current.automatic_enable
 	assert(type(names) == "table", "automatic_enable is not a list")
@@ -361,36 +351,6 @@ check("C3", "every committed lockfile entry is a plugin the config adds", functi
 	assert(#stale == 0, "stale lockfile entries: " .. table.concat(stale, ", "))
 end)
 
-check("C3", ":PackClean deletes installed plugins the config does not add", function()
-	local deleted, prompted
-	with_stub(vim.fn, "confirm", function(msg)
-		prompted = msg
-		return 1
-	end, function()
-		with_stub(vim.pack, "del", function(names)
-			deleted = names
-		end, function()
-			vim.cmd("PackClean")
-		end)
-	end)
-	local expected = {}
-	for _, plugin in ipairs(vim.pack.get()) do
-		if not plugin.active then
-			table.insert(expected, plugin.spec.name)
-		end
-	end
-	table.sort(expected)
-	assert(#expected > 0, "test needs at least one inactive plugin on disk")
-	assert(
-		prompted and prompted:find(expected[1], 1, true),
-		"no confirmation listing the plugins: " .. tostring(prompted)
-	)
-	assert(
-		vim.deep_equal(deleted, expected),
-		("deleted %s, expected %s"):format(vim.inspect(deleted), vim.inspect(expected))
-	)
-end)
-
 check("C4", "completeopt and guifont are each set in one place", function()
 	local counts = { completeopt = 0, guifont = 0 }
 	for _, file in
@@ -423,6 +383,131 @@ check("O1", "startup raises no warnings or errors", function()
 		end
 	end
 	assert(#bad == 0, table.concat(bad, "\n     "))
+end)
+
+-- SPEC-005: Neovim 0.12-0.14 built-ins ------------------------------------
+
+local function active_plugins()
+	local active = {}
+	for _, plugin in ipairs(vim.pack.get()) do
+		active[plugin.spec.name] = plugin.active
+	end
+	return active
+end
+
+local function config_lua_lines()
+	local out = {}
+	local files = vim.fs.find(function(name)
+		return name:match("%.lua$")
+	end, { path = vim.env.TEST_REPO_ROOT .. "/lua", type = "file", limit = math.huge })
+	for _, file in ipairs(files) do
+		for lnum, line in ipairs(vim.fn.readfile(file)) do
+			if not line:match("^%s*%-%-") then
+				table.insert(out, { file = vim.fs.basename(file), lnum = lnum, text = line })
+			end
+		end
+	end
+	return out
+end
+
+check("B1", "bufferline is gone, no tabline, buffer keys kept", function()
+	assert(not active_plugins()["bufferline.nvim"], "bufferline.nvim is active")
+	assert(vim.o.showtabline == 0, "showtabline is " .. vim.o.showtabline)
+	no_keymap("n", ",bp")
+	no_keymap("n", ",bP")
+	for _, lhs in ipairs({ ",bd", ",bD", ",bo" }) do
+		keymap("n", lhs)
+	end
+end)
+
+check("B1", "checkhealth vim.deprecated reports nothing", function()
+	vim.cmd("checkhealth vim.deprecated")
+	-- :checkhealth fills its buffer asynchronously.
+	local report = ""
+	local done = vim.wait(10000, function()
+		report = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+		return report:find("vim.deprecated:", 1, true) ~= nil and not report:find("Running", 1, true)
+	end, 100)
+	assert(done, "checkhealth did not finish: " .. report)
+	vim.cmd("bwipeout!")
+	assert(not report:find("WARNING", 1, true), report)
+end)
+
+check("B2", "no keymap uses the deprecated `buffer` option", function()
+	local bad = {}
+	for _, line in ipairs(config_lua_lines()) do
+		if line.text:match("[{,]%s*buffer%s*=") then
+			table.insert(bad, line.file .. ":" .. line.lnum)
+		end
+	end
+	assert(#bad == 0, "buffer = used at " .. table.concat(bad, ", "))
+end)
+
+check("B3", "every lockfile rev matches the installed plugin", function()
+	local lock = vim.json.decode(table.concat(vim.fn.readfile(vim.env.TEST_REPO_ROOT .. "/nvim-pack-lock.json"), "\n"))
+	local stale = {}
+	for _, plugin in ipairs(vim.pack.get()) do
+		local entry = lock.plugins[plugin.spec.name]
+		if entry and plugin.active then
+			local head =
+				vim.trim(vim.system({ "git", "-C", plugin.path, "rev-parse", "HEAD" }, { text = true }):wait().stdout)
+			if head ~= entry.rev then
+				table.insert(stale, plugin.spec.name)
+			end
+		end
+	end
+	table.sort(stale)
+	assert(#stale == 0, "lockfile behind installed plugins: " .. table.concat(stale, ", "))
+end)
+
+check("B4", "directories open in mini.files, not the built-in browser or netrw", function()
+	assert(vim.g.loaded_nvim_dir_plugin == 1, "built-in directory browser is enabled")
+	assert(vim.g.loaded_netrw == nil and vim.g.loaded_netrwPlugin == nil, "obsolete netrw globals are set")
+	vim.cmd.edit(vim.fn.fnameescape(vim.fn.stdpath("config")))
+	local ft = vim.bo.filetype
+	pcall(MiniFiles.close)
+	assert(ft ~= "directory", "directory opened in the built-in browser")
+end)
+
+check("B5", "built-in :packupdate / :packdel replace the custom commands", function()
+	for _, cmd in ipairs({ "PackUpdate", "PackDelete", "PackClean" }) do
+		assert(vim.fn.exists(":" .. cmd) == 0, ":" .. cmd .. " still exists")
+	end
+	for _, cmd in ipairs({ "packupdate", "packdel" }) do
+		assert(vim.fn.exists(":" .. cmd) == 2, ":" .. cmd .. " is missing")
+	end
+end)
+
+check("B6", "built-in gcc comments a line without mini.comment", function()
+	assert(not active_plugins()["mini.comment"], "mini.comment is active")
+	local buf = vim.api.nvim_create_buf(true, false)
+	vim.api.nvim_set_current_buf(buf)
+	vim.bo[buf].filetype = "lua"
+	vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "local x = 1" })
+	vim.cmd.normal("gcc")
+	local line = vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1]
+	assert(line == "-- local x = 1", "gcc produced " .. line)
+end)
+
+check("B7", ",z opens the built-in undotree", function()
+	assert(not active_plugins()["telescope-undo.nvim"], "telescope-undo.nvim is active")
+	local rhs = keymap("n", ",z").rhs or ""
+	assert(rhs:find("Undotree", 1, true), ",z runs " .. rhs)
+	assert(vim.fn.exists(":Undotree") == 2, ":Undotree is not available")
+end)
+
+check("B8", "built-in multicursor keys are not overridden", function()
+	assert(not active_plugins()["multicursor.nvim"], "multicursor.nvim is active")
+	for _, lhs in ipairs({ "Q", "<C-n>", "<C-a>", "<C-k>", "<C-q>" }) do
+		no_keymap("n", lhs)
+	end
+end)
+
+check("B9", "all LSP gr* defaults are deleted", function()
+	for _, lhs in ipairs({ "gra", "gri", "grn", "grr", "grt", "grx" }) do
+		no_keymap("n", lhs)
+	end
+	no_keymap("x", "gra")
 end)
 
 io.stdout:write(("\n%d passed, %d failed\n"):format(passed, #failures))
