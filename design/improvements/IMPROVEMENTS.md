@@ -5,7 +5,7 @@ Related: [SPEC-001](../specs/SPEC-001-config-bug-fixes.md), [SPEC-003](../specs/
 
 ## Keymaps
 
-- multicursor.nvim maps `<C-a>` to "add cursors at all matches", which replaces Vim's increment-number command.
+- None open.
 
 ## Fragile code
 
@@ -13,6 +13,12 @@ Related: [SPEC-001](../specs/SPEC-001-config-bug-fixes.md), [SPEC-003](../specs/
 - The blink keymap has no key to open the menu or jump through snippet placeholders, and `<Esc>` needs two presses to leave insert mode while the menu is open.
 - Telescope `file_ignore_patterns` are Lua patterns, so `".git"` also hides `digit` and `.github`, and `"packages"` hides every packages folder.
 - lazy.nvim keys (`event`, `cmd`, `main`, `build`, `cond`) are still present in several `vim.pack` specs, where they are ignored.
+
+## Before Neovim 0.15
+
+- telescope, plenary, LuaSnip, nvim-web-devicons and telescope-fzf-native still call `vim.F.if_nil`, which Neovim 0.15 removes (telescope's latest upstream too, as of 2026-12-13). Update them when upstream fixes land, or plan a picker replacement.
+- copilot.vim could move to the built-in `vim.lsp.inline_completion` with `copilot-language-server` (no built-in status for lualine).
+- nvim-colorizer's Tailwind LSP mode may now duplicate the built-in `vim.lsp.document_color`, which is on by default.
 
 ## Cleanup
 

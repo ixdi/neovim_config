@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+- bufferline.nvim and its pin keymaps (`,bp`, `,bP`): it calls `vim.F.if_nil`, removed in Neovim 0.15, and is unmaintained; there is no tabline now ([SPEC-005](design/specs/SPEC-005-nvim-0.14-builtins.md)).
+- mini.comment, telescope-undo.nvim and multicursor.nvim, replaced by built-in commenting, `nvim.undotree` and multicursor.
+- The custom `:PackUpdate`, `:PackDelete` and `:PackClean` commands, replaced by the built-in `:packupdate` and `:packdel` (`:packdel ++all` removes unused plugins).
 - obsidian.nvim: its `coach` vault was deleted and startup warned about it on every launch ([SPEC-004](design/specs/SPEC-004-remove-obsidian.md)).
 - noice.nvim (never set up) and its lualine components, and fzf-lua (unused) ([SPEC-003](design/specs/SPEC-003-cleanup-and-treesitter-indent.md)).
 - Lockfile entries for plugins the config does not add: Comment.nvim, fidget.nvim, lazydev.nvim, nui.nvim, nvim-notify and vim-snippets.
@@ -22,6 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Keymaps use the `buf` option instead of the deprecated `buffer`.
+- The new LSP default `grx` and the Visual-mode `gra` are deleted along with the other `gr*` defaults.
+- The built-in directory browser (Neovim 0.13) is disabled so directories always open in mini.files.
+- The committed lockfile matches the installed plugin revisions.
 - Treesitter indentation is only used for languages with indent rules; other filetypes keep their own indent script or the default.
 - Every `e` motion no longer waits 400 ms for a possible `ee`.
 - `<Space>f`, `,p` and `,bd` run immediately instead of waiting for `<Space>fr`, `,pu` and `,bda`.
