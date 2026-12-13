@@ -27,11 +27,9 @@ vim.keymap.set("n", ",qa", "<cmd>qa!<cr>", { desc = "Quit all" })
 -- CTRL-S (Insert mode) is mapped to vim.lsp.buf.signature_help()
 -- v_an and v_in fall back to LSP vim.lsp.buf.selection_range() if treesitter is not active.
 -- gx handles textDocument/documentLink. Example: with gopls, invoking gx on "os" in this Go code will open documentation externally:
-vim.keymap.del("n", "gra")
-vim.keymap.del("n", "gri")
-vim.keymap.del("n", "grn")
-vim.keymap.del("n", "grr")
-vim.keymap.del("n", "grt")
+-- "grx" runs vim.lsp.codelens.run(); "gra" is also mapped in Visual mode.
+vim.keymap.del("n", { "gra", "gri", "grn", "grr", "grt", "grx" })
+vim.keymap.del("x", "gra")
 vim.keymap.set("n", "<leader>ee", vim.diagnostic.open_float, { desc = "Show diagnostics under cursor" })
 vim.keymap.set("n", "<leader>en", diagnostic_goto(true), { desc = "Next Diagnostic" })
 vim.keymap.set("n", "<leader>ep", diagnostic_goto(false), { desc = "Prev Diagnostic" })
