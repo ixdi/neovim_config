@@ -10,7 +10,6 @@ require("config.pack").add({
 	{ src = "https://github.com/nvim-telescope/telescope-ui-select.nvim" },
 	-- Useful for getting pretty icons, but requires a Nerd Font.
 	{ src = "https://github.com/nvim-tree/nvim-web-devicons" },
-	{ src = "https://github.com/debugloop/telescope-undo.nvim" },
 }, {
 	{ name = "telescope-fzf-native.nvim", cmd = { "make" }, artifact = "build/libfzf.so" },
 })
@@ -78,9 +77,10 @@ require("telescope").setup({
 -- Enable Telescope extensions if they are installed
 pcall(require("telescope").load_extension, "fzf")
 pcall(require("telescope").load_extension, "ui-select")
-pcall(require("telescope").load_extension, "undo")
 
-vim.keymap.set("n", "<leader>z", "<cmd>Telescope undo<cr>", { desc = "Undo history" })
+-- Built-in undo tree browser (Nvim 0.12)
+vim.cmd.packadd("nvim.undotree")
+vim.keymap.set("n", "<leader>z", "<cmd>Undotree<cr>", { desc = "Undo history" })
 
 -- See `:help telescope.builtin`
 local builtin = require("telescope.builtin")
