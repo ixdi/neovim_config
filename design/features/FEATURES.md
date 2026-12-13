@@ -46,3 +46,8 @@ See [SPEC-004](../specs/SPEC-004-remove-obsidian.md) O1.
 
 `gc`/`gcc`, `,z` (`:Undotree`) and `Q` / `zq` / `CTRL-L` / `gQ` use Neovim's own features instead of plugins.
 See [SPEC-005](../specs/SPEC-005-nvim-0.14-builtins.md) B6 to B8.
+
+## Clean `:checkhealth`
+
+Plugins that still call deprecated Neovim APIs keep working without warnings, LSP configs list only filetypes Neovim detects, and the unused Node.js provider is off.
+See [SPEC-006](../specs/SPEC-006-checkhealth-warnings.md).

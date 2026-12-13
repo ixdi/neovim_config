@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `:checkhealth` no longer reports `vim.F.if_nil`, `vim.treesitter.get_captures_at_pos` and `vim.uri_from_bufnr` deprecations: `config/compat.lua` replaces them with Neovim's own implementations, since the plugins' latest upstream still calls them ([SPEC-006](design/specs/SPEC-006-checkhealth-warnings.md)).
+- `:checkhealth vim.lsp` no longer warns about 21 unknown filetypes: LSP configs keep only filetypes Neovim detects.
+- The unused Node.js provider is disabled.
 - Keymaps use the `buf` option instead of the deprecated `buffer`.
 - The new LSP default `grx` and the Visual-mode `gra` are deleted along with the other `gr*` defaults.
 - The built-in directory browser (Neovim 0.13) is disabled so directories always open in mini.files.

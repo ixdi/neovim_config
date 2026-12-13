@@ -531,5 +531,54 @@ check("B9", "all LSP gr* defaults are deleted", function()
 	no_keymap("x", "gra")
 end)
 
+-- SPEC-006: :checkhealth warnings -----------------------------------------
+
+-- Run one healthcheck and return its report lines.
+local function health_report(name)
+	vim.cmd("checkhealth " .. name)
+	local lines = {}
+	local done = vim.wait(20000, function()
+		lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+		local report = table.concat(lines, "\n")
+		return report:find(name .. ":", 1, true) ~= nil and not report:find("Running", 1, true)
+	end, 100)
+	vim.cmd("bwipeout!")
+	assert(done, ":checkhealth " .. name .. " did not finish")
+	return lines
+end
+
+local function warnings(lines, pattern)
+	return vim.tbl_filter(function(line)
+		return line:find("WARNING", 1, true) ~= nil and (not pattern or line:find(pattern) ~= nil)
+	end, lines)
+end
+
+check("H1", "deprecated functions still called by plugins work without warnings", function()
+	assert(vim.F.if_nil(nil, false, 3) == false, "vim.F.if_nil changed behaviour")
+	vim.cmd("tabnew")
+	vim.cmd.edit(vim.fn.fnameescape(vim.fn.stdpath("config") .. "/init.lua"))
+	local buf = vim.api.nvim_get_current_buf()
+	assert(vim.uri_from_bufnr(buf) == vim.uri.from_buf(buf), "vim.uri_from_bufnr changed behaviour")
+	local old = vim.treesitter.get_captures_at_pos(buf, 0, 0)
+	assert(#old > 0, "get_captures_at_pos found no captures in init.lua")
+	assert(vim.deep_equal(old, vim.treesitter.get_captures(buf, { 0, 0 })), "get_captures_at_pos changed behaviour")
+	vim.cmd("silent! tabclose!")
+	local bad = warnings(health_report("vim.deprecated"))
+	assert(#bad == 0, table.concat(bad, "\n     "))
+end)
+
+check("H2", "LSP configs only list filetypes Neovim detects", function()
+	local bad = warnings(health_report("vim.lsp"), "Unknown filetype")
+	assert(#bad == 0, #bad .. " unknown filetypes, e.g. " .. tostring(bad[1]))
+	local tailwind = vim.lsp.config.tailwindcss.filetypes
+	for _, ft in ipairs({ "html", "css", "typescriptreact", "vue" }) do
+		assert(vim.list_contains(tailwind, ft), "tailwindcss lost filetype " .. ft)
+	end
+end)
+
+check("H3", "the unused Node.js provider is disabled", function()
+	assert(vim.g.loaded_node_provider == 0, "loaded_node_provider is " .. tostring(vim.g.loaded_node_provider))
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(passed, #failures))
 vim.cmd(#failures == 0 and "qa!" or "cq!")

@@ -82,28 +82,71 @@ require("mason").setup({
 	},
 })
 
-require("mason-lspconfig").setup({
-	automatic_enable = {
-		"bashls",
-		"biome",
-		"cucumber_language_server",
-		"docker_compose_language_service",
-		"dockerls",
-		"eslint",
-		"intelephense",
-		"jsonls",
-		"lua_ls",
-		"markdown_oxide",
-		"marksman",
-		"pylsp",
-		"ruff",
-		"rust_analyzer",
-		"stylua",
-		"superhtml",
-		"tailwindcss",
-		"ts_ls",
-	},
-})
+local servers = {
+	"bashls",
+	"biome",
+	"cucumber_language_server",
+	"docker_compose_language_service",
+	"dockerls",
+	"eslint",
+	"intelephense",
+	"jsonls",
+	"lua_ls",
+	"markdown_oxide",
+	"marksman",
+	"pylsp",
+	"ruff",
+	"rust_analyzer",
+	"stylua",
+	"superhtml",
+	"tailwindcss",
+	"ts_ls",
+}
+
+-- Filetypes Neovim can detect (what :checkhealth vim.lsp checks against).
+local function known_filetypes()
+	local known = {}
+	for _, ft in ipairs(vim.fn.getcompletion("", "filetype")) do
+		known[ft] = true
+	end
+	local function add(value)
+		local ft = type(value) == "table" and value[1] or value
+		if type(ft) == "string" then
+			known[ft] = true
+		end
+	end
+	local registry = vim.filetype.inspect()
+	vim.iter(pairs(registry.extension)):each(function(_, v)
+		add(v)
+	end)
+	vim.iter(pairs(registry.filename)):each(function(_, v)
+		add(v)
+	end)
+	for _, mappings in pairs(registry.pattern) do
+		vim.iter(pairs(mappings)):each(function(_, v)
+			add(v)
+		end)
+	end
+	return known
+end
+
+-- Server configs list filetypes Neovim never sets (e.g. "mdx", "ejs",
+-- "superhtml"). They can never match a buffer and only make :checkhealth warn,
+-- so keep the ones Neovim detects.
+local known = known_filetypes()
+for _, name in ipairs(servers) do
+	local filetypes = (vim.lsp.config[name] or {}).filetypes
+	if filetypes then
+		local kept = vim.tbl_filter(function(ft)
+			return known[ft]
+		end, filetypes)
+		if #kept < #filetypes then
+			vim.lsp.config(name, { filetypes = kept })
+		end
+	end
+end
+
+require("mason-lspconfig").setup({ automatic_enable = servers })
 
 require("mason-update-all").setup()
 
