@@ -420,17 +420,29 @@ check("B1", "bufferline is gone, no tabline, buffer keys kept", function()
 	end
 end)
 
-check("B1", "checkhealth vim.deprecated reports nothing", function()
+check("B1", "no deprecated API is called from the config or bufferline", function()
 	vim.cmd("checkhealth vim.deprecated")
 	-- :checkhealth fills its buffer asynchronously.
-	local report = ""
+	local lines = {}
 	local done = vim.wait(10000, function()
-		report = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+		lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+		local report = table.concat(lines, "\n")
 		return report:find("vim.deprecated:", 1, true) ~= nil and not report:find("Running", 1, true)
 	end, 100)
-	assert(done, "checkhealth did not finish: " .. report)
 	vim.cmd("bwipeout!")
-	assert(not report:find("WARNING", 1, true), report)
+	assert(done, "checkhealth did not finish")
+	-- The first frame after "stack traceback:" is the code that made the call.
+	-- Upstream plugins (telescope, plenary, ...) still call vim.F.if_nil.
+	local offenders = {}
+	for i, line in ipairs(lines) do
+		if line:find("stack traceback:", 1, true) and lines[i + 1] then
+			local caller = vim.trim(lines[i + 1])
+			if caller:find("/config/nvim/", 1, true) or caller:find("bufferline", 1, true) then
+				table.insert(offenders, caller)
+			end
+		end
+	end
+	assert(#offenders == 0, "deprecated calls from: " .. table.concat(offenders, ", "))
 end)
 
 check("B2", "no keymap uses the deprecated `buffer` option", function()
@@ -462,11 +474,20 @@ end)
 
 check("B4", "directories open in mini.files, not the built-in browser or netrw", function()
 	assert(vim.g.loaded_nvim_dir_plugin == 1, "built-in directory browser is enabled")
-	assert(vim.g.loaded_netrw == nil and vim.g.loaded_netrwPlugin == nil, "obsolete netrw globals are set")
+	assert(vim.fn.exists(":Explore") == 0, "netrw is loaded")
+	assert(vim.fn.maparg("<Plug>(nvim-dir-open)", "n") == "", "built-in directory browser is loaded")
+	-- 'filetype' is "directory" for any directory buffer, so check who opened it.
+	vim.cmd("tabnew")
 	vim.cmd.edit(vim.fn.fnameescape(vim.fn.stdpath("config")))
-	local ft = vim.bo.filetype
+	local by_builtin = vim.b.nvim_dir ~= nil
+	-- mini.files opens the explorer on the next tick.
+	local by_minifiles = vim.wait(1000, function()
+		return MiniFiles.get_explorer_state() ~= nil
+	end)
 	pcall(MiniFiles.close)
-	assert(ft ~= "directory", "directory opened in the built-in browser")
+	vim.cmd("silent! tabclose!")
+	assert(not by_builtin, "directory opened in the built-in browser")
+	assert(by_minifiles, "mini.files did not open the directory")
 end)
 
 check("B5", "built-in :packupdate / :packdel replace the custom commands", function()
@@ -480,8 +501,8 @@ end)
 
 check("B6", "built-in gcc comments a line without mini.comment", function()
 	assert(not active_plugins()["mini.comment"], "mini.comment is active")
-	local buf = vim.api.nvim_create_buf(true, false)
-	vim.api.nvim_set_current_buf(buf)
+	vim.cmd("tabnew")
+	local buf = vim.api.nvim_get_current_buf()
 	vim.bo[buf].filetype = "lua"
 	vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "local x = 1" })
 	vim.cmd.normal("gcc")
