@@ -16,7 +16,7 @@ Related: [SPEC-001](../specs/SPEC-001-config-bug-fixes.md), [SPEC-003](../specs/
 
 ## Before Neovim 0.15
 
-- telescope, plenary, LuaSnip, nvim-web-devicons and telescope-fzf-native still call `vim.F.if_nil`, which Neovim 0.15 removes (telescope's latest upstream too, as of 2026-12-13). Update them when upstream fixes land, or plan a picker replacement.
+- `lua/config/compat.lua` keeps plugins that call `vim.F.if_nil`, `vim.treesitter.get_captures_at_pos` and `vim.uri_from_bufnr` working ([SPEC-006](../specs/SPEC-006-checkhealth-warnings.md)). Remove each shim once its plugins stop calling it: `grep -r` the plugin directory after `:packupdate`.
 - copilot.vim could move to the built-in `vim.lsp.inline_completion` with `copilot-language-server` (no built-in status for lualine).
 - nvim-colorizer's Tailwind LSP mode may now duplicate the built-in `vim.lsp.document_color`, which is on by default.
 
