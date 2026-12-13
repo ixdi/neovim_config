@@ -37,7 +37,6 @@ This configuration includes the following plugins organized by category:
 
 ### UI & Statusline
 
-- **bufferline.nvim** (`akinsho/bufferline.nvim`) - Tab-like buffer navigation with icons
 - **mini.bufremove** (`echasnovski/mini.bufremove`) - Buffer deletion utility
 - **lualine.nvim** (`nvim-lualine/lualine.nvim`) - Fast and customizable statusline
 - **copilot-lualine** (`AndreM222/copilot-lualine`) - Copilot status indicator for lualine
@@ -51,7 +50,6 @@ This configuration includes the following plugins organized by category:
 - **nvim-web-devicons** (`nvim-tree/nvim-web-devicons`) - Filetype icons
 - **telescope.nvim** (`nvim-telescope/telescope.nvim`) - Fuzzy finder for files, buffers, grep, and more
 - **telescope-fzf-native.nvim** (`nvim-telescope/telescope-fzf-native.nvim`) - FZF backend for Telescope
-- **telescope-undo.nvim** (`debugloop/telescope-undo.nvim`) - Undo history browser
 - **telescope-ui-select.nvim** (`nvim-telescope/telescope-ui-select.nvim`) - UI select extension
 
 ### Git Integration
@@ -66,10 +64,8 @@ This configuration includes the following plugins organized by category:
 
 ### Editing & Text Objects
 
-- **mini.comment** (`nvim-mini/comment.nvim`) - Toggle comments with `gc` operator
 - **todo-comments.nvim** (`folke/todo-comments.nvim`) - Highlight and search TODO/FIXME comments
 - **mini.surround** (`nvim-mini/mini.surround`) - Add/delete/replace surrounding characters
-- **multicursor.nvim** (`jake-stewart/multicursor.nvim`) - Multiple cursor editing
 - **yanky.nvim** (`gbprod/yanky.nvim`) - Enhanced yank history and paste management
 - **nvim-early-retirement** (`chrisgriesder/nvim-early-retirement`) - Auto-close unused buffers
 
@@ -103,13 +99,24 @@ This configuration includes the following plugins organized by category:
 
 ## Package commands
 
+Plugins are managed with the built-in `vim.pack` commands (Neovim 0.13+):
+
 | Command                  | Description                                                      |
 | ------------------------ | ---------------------------------------------------------------- |
-| `:PackUpdate[!] [names]` | Update all plugins, or only `names` (`!` skips the confirmation) |
-| `:PackDelete[!] names`   | Delete plugins                                                   |
-| `:PackClean`             | Delete installed plugins the config no longer adds (asks first)  |
+| `:packupdate[!] [names]` | Update all plugins, or only `names` (`!` skips the confirmation) |
+| `:packupdate ++lockfile` | Install the revisions recorded in `nvim-pack-lock.json`          |
+| `:packdel[!] names`      | Delete plugins                                                   |
+| `:packdel ++all`         | Delete installed plugins the config no longer adds               |
 
-`vim.pack` keeps `nvim-pack-lock.json` in step with what is installed, so after removing a plugin from the config run `:PackClean` to drop it from disk and from the lockfile.
+`vim.pack` keeps `nvim-pack-lock.json` in step with what is installed, so commit it after updating, and run `:packdel ++all` after removing a plugin from the config.
+
+## Built-in features used instead of plugins
+
+| Feature                           | Keys / command                                                                                                                   |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Commenting (Neovim 0.10)          | `gc{motion}`, `gcc`, `gc` text object                                                                                            |
+| Undo tree (`nvim.undotree`, 0.12) | `,z` or `:Undotree`                                                                                                              |
+| Multiple cursors (0.13)           | `Q` toggle a cursor, `<C-LeftMouse>`, `zq{motion}` cursors at all motion targets, `q=` follow mode, `CTRL-L` clear, `gQ` restore |
 
 ## Keymaps
 
@@ -159,22 +166,22 @@ This configuration includes the following plugins organized by category:
 
 ### Telescope (Fuzzy Finder)
 
-| Keymap      | Mode   | Description                    |
-| ----------- | ------ | ------------------------------ |
-| `<Space>sf` | Normal | Find files                     |
-| `<Space>sh` | Normal | Search help                    |
-| `<Space>sk` | Normal | Search keymaps                 |
-| `<Space>ss` | Normal | Select Telescope command       |
-| `<Space>sw` | Normal | Search current word            |
-| `<Space>f`  | Normal | Live grep                      |
-| `<Space>sd` | Normal | Search diagnostics             |
-| `<Space>l`  | Normal | Resume last search             |
-| `<Space>u`  | Normal | Search recent files            |
-| `<Space>b`  | Normal | Find buffers                   |
-| `<Space>/`  | Normal | Fuzzy search in current buffer |
-| `<Space>s/` | Normal | Live grep in open files        |
-| `<Space>sn` | Normal | Search Neovim config files     |
-| `<leader>z` | Normal | Undo history                   |
+| Keymap      | Mode   | Description                      |
+| ----------- | ------ | -------------------------------- |
+| `<Space>sf` | Normal | Find files                       |
+| `<Space>sh` | Normal | Search help                      |
+| `<Space>sk` | Normal | Search keymaps                   |
+| `<Space>ss` | Normal | Select Telescope command         |
+| `<Space>sw` | Normal | Search current word              |
+| `<Space>f`  | Normal | Live grep                        |
+| `<Space>sd` | Normal | Search diagnostics               |
+| `<Space>l`  | Normal | Resume last search               |
+| `<Space>u`  | Normal | Search recent files              |
+| `<Space>b`  | Normal | Find buffers                     |
+| `<Space>/`  | Normal | Fuzzy search in current buffer   |
+| `<Space>s/` | Normal | Live grep in open files          |
+| `<Space>sn` | Normal | Search Neovim config files       |
+| `<leader>z` | Normal | Undo tree (built-in `:Undotree`) |
 
 ### Buffer Management
 
@@ -183,8 +190,6 @@ This configuration includes the following plugins organized by category:
 | `<leader>bd` | Normal | Delete buffer                     |
 | `<leader>bD` | Normal | Delete buffer (force)             |
 | `<leader>bo` | Normal | Delete all buffers except current |
-| `<leader>bp` | Normal | Toggle buffer pin                 |
-| `<leader>bP` | Normal | Delete non-pinned buffers         |
 
 ### File Explorer (mini.files)
 
@@ -218,13 +223,13 @@ This configuration includes the following plugins organized by category:
 
 ### Comments
 
-| Keymap        | Mode   | Description                         |
-| ------------- | ------ | ----------------------------------- |
-| `gcc`         | Normal | Toggle comment on current line      |
-| `<leader>tcn` | Normal | Next TODO comment                   |
-| `<leader>ct`  | Normal | Search TODOs via Telescope          |
-| `<leader>cT`  | Normal | Search TODO/FIX/FIXME via Telescope |
-| `<leader>cd`  | Normal | Generate documentation (Neogen)     |
+| Keymap        | Mode   | Description                               |
+| ------------- | ------ | ----------------------------------------- |
+| `gcc`         | Normal | Toggle comment on current line (built-in) |
+| `<leader>tcn` | Normal | Next TODO comment                         |
+| `<leader>ct`  | Normal | Search TODOs via Telescope                |
+| `<leader>cT`  | Normal | Search TODO/FIX/FIXME via Telescope       |
+| `<leader>cd`  | Normal | Generate documentation (Neogen)           |
 
 ### Surround (mini.surround)
 
@@ -240,23 +245,7 @@ This configuration includes the following plugins organized by category:
 
 ### Multicursor
 
-| Keymap             | Mode          | Description                  |
-| ------------------ | ------------- | ---------------------------- |
-| `<leader><Up>`     | Normal/Visual | Add cursor above             |
-| `<leader><Down>`   | Normal/Visual | Add cursor below             |
-| `<leader><C-Up>`   | Normal/Visual | Skip cursor above            |
-| `<leader><C-Down>` | Normal/Visual | Skip cursor below            |
-| `<C-n>`            | Normal/Visual | Add cursor to next match     |
-| `<C-k>`            | Normal/Visual | Skip next match              |
-| `<C-S-n>`          | Normal/Visual | Add cursor to previous match |
-| `<C-S-k>`          | Normal/Visual | Skip previous match          |
-| `<C-a>`            | Normal/Visual | Add cursors to all matches   |
-| `<C-q>`            | Normal/Visual | Toggle cursors               |
-| `<C-LeftMouse>`    | Normal        | Add/remove cursor with click |
-| `<Left>`           | Normal/Visual | Previous cursor (layer)      |
-| `<Right>`          | Normal/Visual | Next cursor (layer)          |
-| `<leader>x`        | Normal/Visual | Delete main cursor (layer)   |
-| `<Esc>`            | Normal        | Enable/clear cursors (layer) |
+Built in since Neovim 0.13; see "Built-in features used instead of plugins" above and `:help multicursor`.
 
 ### Yanky (Yank History)
 

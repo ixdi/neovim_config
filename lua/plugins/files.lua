@@ -93,7 +93,7 @@ local map_split = function(buf_id, lhs, direction)
 
 	-- Adding `desc` will result into `show_help` entries
 	local desc = "Split " .. direction
-	vim.keymap.set("n", lhs, rhs, { buffer = buf_id, desc = desc })
+	vim.keymap.set("n", lhs, rhs, { buf = buf_id, desc = desc })
 end
 
 -- Show dotfiles in explorer
@@ -122,6 +122,6 @@ vim.api.nvim_create_autocmd("User", {
 		map_split(buf_id, "-", "belowright horizontal")
 		map_split(buf_id, "+", "belowright vertical")
 		map_split(buf_id, "t", "tab")
-		vim.keymap.set("n", "<S-i>", toggle_dotfiles, { buffer = buf_id })
+		vim.keymap.set("n", "<S-i>", toggle_dotfiles, { buf = buf_id, desc = "Toggle dotfiles" })
 	end,
 })

@@ -49,7 +49,7 @@ require("gitsigns").setup({
 		local gs = package.loaded.gitsigns
 
 		local function map(mode, l, r, desc, opts)
-			opts = vim.tbl_extend("force", opts or {}, { buffer = bufnr, desc = desc })
+			opts = vim.tbl_extend("force", opts or {}, { buf = bufnr, desc = desc })
 			vim.keymap.set(mode, l, r, opts)
 		end
 

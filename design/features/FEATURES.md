@@ -25,11 +25,11 @@ The smoke test fails if any `<leader>` or `<Space>` mapping is a prefix of anoth
 A prefix clash makes the shorter key wait `timeoutlen`, and a missing `desc` leaves a blank entry in mini.clue.
 See [SPEC-002](../specs/SPEC-002-keymap-fixes.md) K3 and K5.
 
-## `:PackClean`
+## Built-in package commands
 
-Deletes installed plugins that the config no longer adds, after a confirmation that lists them.
-`vim.pack` rewrites `nvim-pack-lock.json` at startup to match what is installed, so removing a plugin from the config is not enough to drop it from the lockfile.
-See [SPEC-003](../specs/SPEC-003-cleanup-and-treesitter-indent.md) C3.
+Plugins are updated and removed with Neovim's `:packupdate` and `:packdel`; `:packdel ++all` deletes plugins the config no longer adds (it replaced the custom `:PackClean` from SPEC-003).
+`vim.pack` rewrites `nvim-pack-lock.json` to match what is installed, so the lockfile should be committed after updates.
+See [SPEC-005](../specs/SPEC-005-nvim-0.14-builtins.md) B3 and B5.
 
 ## Treesitter indentation where it works
 
@@ -41,3 +41,8 @@ See [SPEC-003](../specs/SPEC-003-cleanup-and-treesitter-indent.md) C1.
 
 The smoke test fails if startup raises any WARN or ERROR notification, so warnings like a missing Obsidian vault are caught before they reach the editor.
 See [SPEC-004](../specs/SPEC-004-remove-obsidian.md) O1.
+
+## Built-in commenting, undo tree and multiple cursors
+
+`gc`/`gcc`, `,z` (`:Undotree`) and `Q` / `zq` / `CTRL-L` / `gQ` use Neovim's own features instead of plugins.
+See [SPEC-005](../specs/SPEC-005-nvim-0.14-builtins.md) B6 to B8.
